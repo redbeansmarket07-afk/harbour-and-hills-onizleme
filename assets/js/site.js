@@ -727,4 +727,29 @@
     window.addEventListener("resize", sync);
     sync();
   }
+  /* v13: Home always lands at the very top; bottom bar follows the section in view */
+  var isHome = !!doc.querySelector(".bottom-bar [data-home]");
+  if (isHome) {
+    var toTop = function () {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    };
+    doc.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      var h = a.getAttribute("href");
+      if (h === "index.html" || h === "#top" || h === "./" || h === "#") { e.preventDefault(); toTop(); }
+    });
+    var bb = doc.querySelectorAll(".bottom-bar a");
+    var spy = [["villas", bb[1]], ["contact", bb[3]]];
+    var spyTick = false;
+    var spySync = function () {
+      spyTick = false;
+      var mid = window.innerHeight * .4, on = bb[0];
+      spy.forEach(function (p) { var el = doc.getElementById(p[0]); if (!el || !p[1]) return; var r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) on = p[1]; });
+      bb.forEach(function (a) { if (a === on) a.setAttribute("aria-current", a === bb[0] ? "page" : "true"); else a.removeAttribute("aria-current"); });
+    };
+    window.addEventListener("scroll", function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spySync); } }, { passive: true });
+    spySync();
+  }
 })();
