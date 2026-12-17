@@ -1,0 +1,22 @@
+{
+  "note": "Hostaway Booking Website link per villa. Leave empty until the real https link is known; empty means the button says 'Check availability' and goes to the contact section. Fill dateParams only with the exact parameter names seen in a real Hostaway link.",
+  "dateParams": {
+    "checkIn": "",
+    "checkOut": "",
+    "guests": ""
+  },
+  "villas": {
+    "april": "",
+    "june": "",
+    "may": "",
+    "sea-view-pool": "",
+    "central-kalkan": "",
+    "kisla-bay": "",
+    "begonvil": "",
+    "zeytinlik": "",
+    "gokce": "",
+    "kumsal": "",
+    "defne": "",
+    "tepe": ""
+  }
+}
