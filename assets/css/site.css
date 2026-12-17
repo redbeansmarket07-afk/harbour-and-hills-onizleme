@@ -967,3 +967,50 @@ body.cal-open { overflow: hidden; }
 .rev-btn:disabled { opacity: .4; cursor: default; }
 .rev-btn:not(:disabled):hover { background: var(--ink); color: #fff; }
 @media (max-width: 620px) { .review { flex-basis: 84%; } .rev-nav { justify-content: center; } }
+
+/* v11: mobile menu — centred frosted glass panel, soft staggered entrance */
+@media (max-width: 960px) {
+  .nav {
+    text-align: center; align-items: center; gap: 4px; padding: 18px var(--pad) 26px;
+    left: 10px; right: 10px; border-radius: 0 0 26px 26px; border: 1px solid rgba(255,255,255,.7); border-top: 0;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(13,107,120,.14), transparent 60%),
+      radial-gradient(60% 50% at 90% 110%, rgba(13,107,120,.10), transparent 70%),
+      rgba(250,252,253,.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 24px 48px -20px rgba(16,40,48,.35);
+    transform: translateY(-14px) scale(.98); transform-origin: top center;
+    transition: opacity .28s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s .35s;
+  }
+  .nav.open { transform: none; transition: opacity .28s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+  .nav a { width: min(100%, 320px); text-align: center; color: var(--ink); font-weight: 500; padding: 13px 16px; border-radius: var(--pill);
+    opacity: 0; transform: translateY(-6px); transition: opacity .3s ease, transform .3s ease, background-color .2s; }
+  .nav.open a { opacity: 1; transform: none; }
+  .nav.open a:nth-child(1) { transition-delay: .04s; } .nav.open a:nth-child(2) { transition-delay: .08s; }
+  .nav.open a:nth-child(3) { transition-delay: .12s; } .nav.open a:nth-child(4) { transition-delay: .16s; }
+  .nav.open a:nth-child(5) { transition-delay: .20s; } .nav.open a:nth-child(6) { transition-delay: .24s; }
+  .nav.open a:nth-child(n+7) { transition-delay: .28s; }
+  .nav a:hover { background: rgba(255,255,255,.85); }
+  .nav a[aria-current="page"] { background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px rgba(13,107,120,.25); color: var(--sea); }
+}
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .nav, .nav.open, .nav a { transition: none; transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) { .nav { background-color: rgba(250,252,253,.97); } }
+}
+
+/* v11: Why choose us — deep sea band instead of grey */
+.why { width: min(100% - 2 * var(--pad), calc(var(--wrap) + 80px)); margin: clamp(16px, 3vw, 32px) auto; border-radius: var(--r-xl); overflow: hidden;
+  background: radial-gradient(90% 70% at 15% 0%, rgba(120,200,210,.2), transparent 60%), linear-gradient(140deg, #0c6470 0%, #08434c 100%); color: #fff; }
+.why .why-bg { display: block; inset: 0; opacity: .16; mix-blend-mode: luminosity; }
+.why .why-bg img { filter: grayscale(1) contrast(1.1); }
+.why .sec-title { color: #fff; }
+.why .sec-lead { color: #fff; }
+.why > .wrap { width: min(100% - 2 * clamp(14px, 3vw, 40px), var(--wrap)); }
+.why .step { border-color: rgba(255,255,255,.6); box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+/* v11: header blur moved to a layer so the menu panel can blur the page itself */
+@media (max-width: 960px) {
+  .site-head { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(243,245,246,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+}
