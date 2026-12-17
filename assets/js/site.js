@@ -727,29 +727,49 @@
     window.addEventListener("resize", sync);
     sync();
   }
-  /* v13: Home always lands at the very top; bottom bar follows the section in view */
-  var isHome = !!doc.querySelector(".bottom-bar [data-home]");
+  /* v14: Home lands at the top; bottom bar = tapped tab, then the last section passed */
+  var bar = doc.querySelector(".bottom-bar");
+  var isHome = !!(bar && bar.querySelector("[data-home]"));
   if (isHome) {
+    var bb = [].slice.call(bar.querySelectorAll("a"));
+    var tabFor = { top: bb[0], villas: bb[1], contact: bb[3] };
+    var setActive = function (a) {
+      bb.forEach(function (x) { if (x === a) x.setAttribute("aria-current", x === bb[0] ? "page" : "true"); else x.removeAttribute("aria-current"); });
+    };
+    var lock = null, lockTimer = 0, idleTimer = 0;
+    var release = function () { lock = null; clearTimeout(lockTimer); spySync(); };
+    var spySync = function () {
+      if (lock) return;
+      var de = doc.documentElement, line = Math.min(window.innerHeight * .35, 260), on = bb[0];
+      ["villas", "contact"].forEach(function (id) { var el = doc.getElementById(id); if (el && el.getBoundingClientRect().top <= line) on = tabFor[id]; });
+      if (window.scrollY + window.innerHeight >= de.scrollHeight - 4 && window.scrollY > 0) on = tabFor.contact;
+      setActive(on);
+    };
+    var hold = function (a) {
+      lock = a; setActive(a); clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { if (lock === a) release(); }, 2500);
+    };
     var toTop = function () {
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      /* late image/video layout can leave the page a few px down: pin it at 0 once the move ends */
+      [reduce ? 120 : 900, reduce ? 500 : 1600].forEach(function (ms) { setTimeout(function () { if (lock === bb[0] || !lock) { var y = window.scrollY; if (y > 0 && y < 40) window.scrollTo(0, 0); } }, ms); });
     };
     doc.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]");
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       var h = a.getAttribute("href");
-      if (h === "index.html" || h === "#top" || h === "./" || h === "#") { e.preventDefault(); toTop(); }
+      if (h === "index.html" || h === "#top" || h === "./" || h === "#") { e.preventDefault(); hold(bb[0]); toTop(); return; }
+      if (h === "#villas" || h === "#contact") hold(tabFor[h.slice(1)]);
+      else if (bb.indexOf(a) === 2) setActive(a);
     });
-    var bb = doc.querySelectorAll(".bottom-bar a");
-    var spy = [["villas", bb[1]], ["contact", bb[3]]];
+    /* the lock ends when the scroll settles or when the visitor scrolls by hand */
+    var settle = function () { if (lock) { clearTimeout(idleTimer); idleTimer = setTimeout(release, 160); } };
+    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, function (e) { if (lock && !(t === "keydown" && (e.key === "Enter" || e.key === " "))) release(); }, { passive: true }); });
     var spyTick = false;
-    var spySync = function () {
-      spyTick = false;
-      var mid = window.innerHeight * .4, on = bb[0];
-      spy.forEach(function (p) { var el = doc.getElementById(p[0]); if (!el || !p[1]) return; var r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) on = p[1]; });
-      bb.forEach(function (a) { if (a === on) a.setAttribute("aria-current", a === bb[0] ? "page" : "true"); else a.removeAttribute("aria-current"); });
-    };
-    window.addEventListener("scroll", function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spySync); } }, { passive: true });
-    spySync();
+    window.addEventListener("scroll", function () { settle(); if (!spyTick) { spyTick = true; requestAnimationFrame(function () { spyTick = false; spySync(); }); } }, { passive: true });
+    window.addEventListener("pageshow", function () { var id = location.hash.slice(1); if (tabFor[id]) hold(tabFor[id]); else spySync(); });
+    var startId = location.hash.slice(1);
+    if (tabFor[startId]) hold(tabFor[startId]); else spySync();
   }
 })();
