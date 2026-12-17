@@ -1022,3 +1022,14 @@ body.cal-open { overflow: hidden; }
 .book-note { margin-top: 10px; color: var(--ink-2); font-size: .85rem; line-height: 1.45; }
 .vprice .book-note { flex: 1 1 100%; }
 .vprice { flex-wrap: wrap; }
+
+/* v14: bottom bar tabs: 44px+ targets, centred, clear active pill + line */
+@media (max-width: 860px) {
+  .bottom-bar { gap: 4px; }
+  .bottom-bar a { min-height: 54px; min-width: 44px; text-align: center; line-height: 1.15; -webkit-tap-highlight-color: transparent; transition: color .2s ease, background-color .2s ease; }
+  .bottom-bar a svg { display: block; margin: 0 auto; }
+  .bottom-bar a[aria-current] { background: rgba(13, 107, 120, .1); }
+  .bottom-bar a[aria-current]::after { content: ""; position: absolute; top: 3px; left: 50%; width: 20px; margin-left: -10px; height: 3px; border-radius: 3px; background: var(--sea); }
+  .bottom-bar a:focus-visible { outline: 2px solid var(--sea); outline-offset: -2px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .bottom-bar a { transition: none; } }
