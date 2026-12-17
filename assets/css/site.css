@@ -803,8 +803,8 @@ body.cal-open { overflow: hidden; }
     min-height: 54px; border-radius: 14px; text-decoration: none; color: var(--ink-3); font-size: .72rem; font-weight: 500;
   }
   .bottom-bar a svg { width: 22px; height: 22px; }
-  .bottom-bar a[aria-current="page"] { color: var(--sea); font-weight: 600; }
-  .bottom-bar a[aria-current="page"]::after { content: ""; position: absolute; top: 1px; width: 16px; height: 3px; border-radius: 3px; background: var(--sea); }
+  .bottom-bar a[aria-current="page"], .bottom-bar a[aria-current="true"] { color: var(--sea); font-weight: 600; }
+  .bottom-bar a[aria-current="page"]::after, .bottom-bar a[aria-current="true"]::after { content: ""; position: absolute; top: 1px; width: 16px; height: 3px; border-radius: 3px; background: var(--sea); }
   .bottom-bar .fav-num {
     position: absolute; top: 4px; left: 50%; margin-left: 7px; min-width: 16px; height: 16px; padding: 0 4px;
     display: grid; place-items: center; border-radius: 8px; background: var(--sea); color: #fff; font-size: .64rem; font-weight: 600;
