@@ -259,6 +259,54 @@
   }
   function hasFav(id) { return favs.indexOf(id) !== -1; }
 
+  /* ============================================================
+     Booking links: assets/data/booking-links.json is the single place
+     for each villa's Hostaway booking page (Booking Website). Until a
+     real https link is filled in, "Check availability" goes to the
+     contact section and no online booking is promised.
+     Dates and guests from the home search are kept for this visit
+     (sessionStorage "hh-trip") and added to the Hostaway link only
+     when the parameter names are set in the same file.
+     ============================================================ */
+  var BOOK = { links: {}, params: {} };
+  function tripGet() { try { return JSON.parse(window.sessionStorage.getItem("hh-trip") || "null"); } catch (e) { return null; } }
+  function tripSet(t) { try { window.sessionStorage.setItem("hh-trip", JSON.stringify(t)); } catch (e) { /* private mode */ } }
+  function bookLive(id) { return /^https:\/\//i.test(String(BOOK.links[id] || "")); }
+  function bookLabel(id) { return bookLive(id) ? "Book now" : "Check availability"; }
+  function bookAttrs(id) { return bookLive(id) ? ' target="_blank" rel="noopener"' : ""; }
+  function bookHref(id) {
+    if (!bookLive(id)) return "index.html#contact";
+    try {
+      var u = new URL(BOOK.links[id]); var t = tripGet() || {}; var p = BOOK.params || {};
+      if (p.checkIn && t.start) u.searchParams.set(p.checkIn, t.start);
+      if (p.checkOut && t.end) u.searchParams.set(p.checkOut, t.end);
+      if (p.guests && t.guests) u.searchParams.set(p.guests, String(t.guests));
+      return u.toString();
+    } catch (e) { return "index.html#contact"; }
+  }
+  function syncBook() {
+    doc.querySelectorAll("[data-book]").forEach(function (a) {
+      var id = a.getAttribute("data-book"), live = bookLive(id);
+      a.setAttribute("href", bookHref(id));
+      if (live) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
+      else { a.removeAttribute("target"); a.removeAttribute("rel"); }
+      var lab = a.querySelector("[data-book-label]"); if (lab) lab.textContent = bookLabel(id);
+      if (a.hasAttribute("aria-label")) a.setAttribute("aria-label", bookLabel(id) + ": " + (byId[id] ? byId[id].name : "villa"));
+      var note = a.parentNode && a.parentNode.querySelector("[data-book-note]"); if (note) note.hidden = live;
+    });
+  }
+  /* refresh the link at click time, so dates picked later are included */
+  doc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-book]");
+    if (a) a.setAttribute("href", bookHref(a.getAttribute("data-book")));
+  });
+  if (window.fetch) {
+    fetch("assets/data/booking-links.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("booking-links.json " + r.status); return r.json(); })
+      .then(function (d) { BOOK.links = (d && d.villas) || {}; BOOK.params = (d && d.dateParams) || {}; syncBook(); })
+      .catch(function (err) { if (window.console) console.warn("Booking links not loaded:", err.message); syncBook(); });
+  }
+
   function cardHTML(v) {
     var rate = "";
     if (v.rating != null) {
@@ -282,7 +330,8 @@
         '<div class="chips">' + chips + "</div></div>" +
         '<p class="meta"><svg aria-hidden="true"><use href="#i-pin"/></svg>' + v.zoneLabel + "</p>" +
         '<p class="meta"><svg aria-hidden="true"><use href="#i-bed"/></svg>' + v.beds + " bedrooms · sleeps " + v.guests + "</p>" +
-        '<div class="vcard-foot"><p class="from" data-price-villa="' + v.id + '">from <b>' + price + '</b> / night</p><a class="btn btn-dark" href="' + v.url + '" aria-label="Explore ' + v.name + '">Explore</a></div>' +
+        '<div class="vcard-foot"><p class="from" data-price-villa="' + v.id + '">from <b>' + price + '</b> / night</p><div class="vcard-acts"><a class="btn btn-light" href="' + v.url + '" aria-label="Explore ' + v.name + '">Explore</a>' +
+          '<a class="btn btn-dark" href="' + bookHref(v.id) + '" data-book="' + v.id + '" aria-label="' + bookLabel(v.id) + ': ' + v.name + '"' + bookAttrs(v.id) + '><span data-book-label>' + bookLabel(v.id) + '</span></a></div></div>' +
       "</div>" +
     "</article>";
   }
@@ -483,6 +532,7 @@
     searchState.zoneName = selLoc && selLoc.selectedIndex >= 0 ? selLoc.options[selLoc.selectedIndex].textContent : "";
     searchState.applied = true;
     var s = dateSel.start, e = dateSel.end;
+    tripSet({ start: s ? isoDate(s) : null, end: e ? isoDate(e) : null, guests: searchState.guests || null });
     var matched = VILLAS.filter(function (v) {
       if (searchState.zone && v.zone !== searchState.zone) return false;
       if (searchState.guests && v.guests < searchState.guests) return false;
