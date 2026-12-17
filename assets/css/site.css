@@ -204,7 +204,7 @@ p { margin: 0; }
 .steps { list-style: none; padding: 0; margin: 56px auto 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 48px 40px; max-width: 1040px; }
 .step { display: flex; gap: 20px; align-items: flex-start; grid-column: span 3; }
 .step:nth-child(3) { grid-column: 2 / span 4; max-width: 520px; justify-self: center; }
-.step-n { font-size: clamp(3.5rem, 2rem + 4vw, 5.5rem); line-height: .85; font-weight: 600; color: #a9b5bf; flex: none; }
+.step-n { font-size: clamp(3.5rem, 2rem + 4vw, 5.5rem); line-height: .85; font-weight: 600; color: #a9b5bf; flex: none; width: 1.15ch; text-align: center; font-variant-numeric: tabular-nums; }
 .step h3 { font-size: 1.25rem; font-weight: 500; margin-bottom: 6px; }
 .step p { color: var(--ink-2); }
 @media (max-width: 760px) {
@@ -255,6 +255,18 @@ p { margin: 0; }
 .pick select {
   min-height: 44px; padding: 0 40px 0 20px; border-radius: var(--pill); border: 1px solid rgba(21,24,28,.35); background: rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2315181c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
   appearance: none; -webkit-appearance: none; font-weight: 500; font-size: .95rem; cursor: pointer;
+}
+.banner { grid-template-columns: minmax(0, 1fr); }
+.banner-glass { justify-self: center; min-width: 0; }
+.pick { max-width: 100%; }
+.pick select { max-width: 100%; text-overflow: ellipsis; }
+@media (max-width: 600px) {
+  .banner { min-height: 0; padding: 18px 14px; }
+  .banner-glass { padding: 26px 18px; }
+  .banner-glass h2 { font-size: 1.6rem; text-wrap: balance; }
+  .banner-actions { flex-direction: column; align-items: stretch; }
+  .pick, .pick select, .banner-actions .btn { width: 100%; }
+  .banner-actions .btn { justify-content: center; }
 }
 .banner-more { margin-top: 14px; color: #2f373e; text-align: left; }
 .banner-more[hidden] { display: none; }
@@ -600,26 +612,12 @@ body.locked { overflow: hidden; }
 .foot-social { margin-top: 18px; }
 .foot .social-label { color: #98a1a9; }
 .foot .social-row { display: flex; gap: 8px; margin-top: 10px; }
-.foot .social-link { min-height: 44px; color: #e8ecef; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
+.foot .social-link { display: inline-grid; place-items: center; gap: 0; padding: 0; min-height: 44px; color: #e8ecef; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
 .foot .social-link svg { width: 19px; height: 19px; }
 .foot .social-link:hover { color: #17191c; background: #fff; border-color: #fff; }
 .foot .social-link:focus-visible { outline-color: #fff; }
 .amen li.no:has(.tbc) { text-decoration: none; }
 .bed:not(:has(img)) { background: var(--mist); padding: 16px 18px; border-radius: var(--r-md); }
-
-/* Deals & offers (filled from assets/data/offers.json) */
-.offers-sec[hidden] { display: none; }
-.offers { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-.offer { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 10px; }
-.offer-tag { align-self: flex-start; padding: 3px 10px; border-radius: var(--pill); background: rgba(21, 24, 28, 0.78); color: #fff; font-size: .75rem; font-weight: 500; }
-.offer h3 { font-size: 1.2rem; line-height: 1.3; }
-.offer-desc { color: var(--ink-2); }
-.offer-facts { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .9rem; }
-.offer-facts dt { color: var(--ink-3); }
-.offer-facts dd { margin: 0; color: var(--ink); }
-.offer-link { margin-top: auto; padding-top: 8px; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; color: var(--sea); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.offer-link:hover { color: #0a525c; }
-.offer .tbc { white-space: nowrap; }
 
 /* ============================================================
    v4: hero video, working search, calendar, favourites, bottom bar,
@@ -861,7 +859,8 @@ body.cal-open { overflow: hidden; }
   .copt-ic { width: 48px; height: 48px; border-radius: 14px; }
   .copt b { font-size: 1.06rem; }
   .copt small { font-size: .86rem; }
-  .contact-social { margin-top: 16px; gap: 10px 12px; }
+  .contact-social { margin-top: 16px; gap: 10px 12px; flex-direction: column; }
+  .contact-social .social-row { justify-content: center; }
   .cform-card { margin-top: 16px; border-radius: 24px; }
 }
 
@@ -879,3 +878,10 @@ body.cal-open { overflow: hidden; }
   .fav-btn, .copt, .social-link { transition: none; }
   .fav-btn:hover, .copt:hover, .social-link:hover { transform: none; }
 }
+
+/* v6: card chips on their own row, so long villa names never squeeze them */
+.vcard-top { flex-direction: column; gap: 8px; }
+.vcard-top .chips { order: -1; justify-content: flex-start; }
+.vcard h3 { margin-top: 2px; }
+.vprice > .btn { margin-left: 0; flex-basis: 100%; justify-content: center; }
+.fav-kicker svg { fill: currentColor; }
