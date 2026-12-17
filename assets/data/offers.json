@@ -1,0 +1,40 @@
+{
+  "offers": [
+    {
+      "title": "Early booking: 10% off",
+      "description": "Book early for the 2027 season and save on selected villas.",
+      "villas": ["Villa April", "Villa June", "Villa May"],
+      "dateFrom": "",
+      "dateTo": "2027-03-31",
+      "conditions": "For stays between 1 May and 31 October 2027, booked by 31 March 2027.",
+      "sample": true
+    },
+    {
+      "title": "Partner offers",
+      "description": "Discounts at selected local partners when you book a villa with us.",
+      "villas": ["All villas"],
+      "dateFrom": "",
+      "dateTo": "",
+      "conditions": "Partner names and terms are confirmed when you enquire.",
+      "sample": true
+    },
+    {
+      "title": "Long stays: 5% off",
+      "description": "Stay 14 nights or more and save on your booking.",
+      "villas": ["All villas"],
+      "dateFrom": "2027-04-01",
+      "dateTo": "2027-10-31",
+      "conditions": "Minimum stay of 14 nights.",
+      "sample": true
+    },
+    {
+      "title": "Special date prices",
+      "description": "Lower nightly prices on selected dates in early and late summer.",
+      "villas": ["Villa April", "Villa June", "Villa May"],
+      "dateFrom": "2027-06-01",
+      "dateTo": "2027-09-30",
+      "conditions": "Prices shown at the time of enquiry apply.",
+      "sample": true
+    }
+  ]
+}

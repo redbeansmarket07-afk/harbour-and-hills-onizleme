@@ -1,0 +1,29 @@
+{
+  "links": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "href": "#"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "href": "#"
+    },
+    {
+      "id": "airbnb",
+      "name": "Airbnb",
+      "href": "https://www.airbnb.com.tr/users/profile/1470148323168799834"
+    },
+    {
+      "id": "booking",
+      "name": "Booking.com",
+      "href": "#"
+    },
+    {
+      "id": "expedia",
+      "name": "Expedia",
+      "href": "#"
+    }
+  ]
+}

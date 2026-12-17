@@ -1,0 +1,56 @@
+{
+  "_readme": "Nightly guide prices in GBP for the whole villa. 'low' is also the 'from £X / night' price on cards and villa pages. Change a number, save, reload. All values are estimates (see notlar/ornek-degerler.md).",
+  "currency": "GBP",
+  "villas": {
+    "april": {
+      "low": 320,
+      "mid": 420,
+      "high": 540
+    },
+    "june": {
+      "low": 310,
+      "mid": 400,
+      "high": 520
+    },
+    "may": {
+      "low": 195,
+      "mid": 255,
+      "high": 320
+    },
+    "sea-view-pool": {
+      "low": 245,
+      "mid": 330,
+      "high": 420
+    },
+    "central-kalkan": {
+      "low": 260,
+      "mid": 350,
+      "high": 450
+    },
+    "kisla-bay": {
+      "low": 300,
+      "mid": 390,
+      "high": 500
+    },
+    "begonvil": {
+      "low": 310,
+      "mid": 420,
+      "high": 520
+    },
+    "zeytinlik": {
+      "low": 290
+    },
+    "gokce": {
+      "low": 640
+    },
+    "kumsal": {
+      "low": 210
+    },
+    "defne": {
+      "low": 360
+    },
+    "tepe": {
+      "low": 880
+    }
+  }
+}
