@@ -927,3 +927,19 @@ body.cal-open { overflow: hidden; }
 /* v7: pool hero, mirrored so the swimmer sits left of the text card; lift the hazy sky */
 .hero-card > .hero-still, .hero-video { transform: scaleX(-1); filter: saturate(1.3) contrast(1.08) brightness(1.02); object-position: 50% 62%; }
 @media (max-width: 860px) { .hero-card > .hero-still, .hero-video { object-position: 68% 50%; } }
+
+/* v8: Why choose us, readable. No faded photo behind the text; steps on white cards, dark text, sea-blue numbers (all >= 4.5:1) */
+.why-bg { display: none; }
+.why .sec-lead { color: var(--ink-2); }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px 26px 24px; box-shadow: var(--shadow); align-items: center; }
+.step-n { color: var(--sea); }
+.step h3 { color: var(--ink); font-weight: 600; }
+.step p { color: #3a434b; }
+@media (max-width: 760px) { .step { padding: 20px 18px; gap: 16px; } .step-n { font-size: 3.2rem; } }
+/* v8: text on photos — solid-enough glass, darker category scrim */
+.banner-glass { background: rgba(255,255,255,.86); }
+.banner-glass h2 { color: var(--ink); }
+.banner-glass p { color: #2a3138; }
+.cat::after { background: linear-gradient(180deg, rgba(10,20,26,0) 25%, rgba(10,20,26,.35) 55%, rgba(10,20,26,.8) 100%); }
+.cat h3, .cat p { text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.cat p { opacity: 1; }
