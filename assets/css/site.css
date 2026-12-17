@@ -1014,3 +1014,11 @@ body.cal-open { overflow: hidden; }
   .site-head { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .site-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(243,245,246,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 }
+
+/* v12: booking buttons */
+.vcard-foot { flex-wrap: wrap; row-gap: 12px; }
+.vcard-acts { display: flex; gap: 8px; flex: 1 1 100%; }
+.vcard-acts .btn { flex: 1 1 0; padding: 0 12px; white-space: nowrap; }
+.book-note { margin-top: 10px; color: var(--ink-2); font-size: .85rem; line-height: 1.45; }
+.vprice .book-note { flex: 1 1 100%; }
+.vprice { flex-wrap: wrap; }
