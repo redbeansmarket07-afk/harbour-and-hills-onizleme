@@ -943,3 +943,14 @@ body.cal-open { overflow: hidden; }
 .cat::after { background: linear-gradient(180deg, rgba(10,20,26,0) 25%, rgba(10,20,26,.35) 55%, rgba(10,20,26,.8) 100%); }
 .cat h3, .cat p { text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 .cat p { opacity: 1; }
+
+/* v9: review source badges with platform logos (Simple Icons, CC0) */
+.review-top { flex-wrap: wrap; row-gap: 8px; }
+.review-plat { gap: 8px; padding: 3px 12px 3px 3px; min-height: 30px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: .78rem; }
+.plat-ico { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none; color: #fff; }
+.plat-ico svg { width: 14px; height: 14px; fill: currentColor; }
+[data-plat="airbnb"] .plat-ico { background: #FF5A5F; }
+[data-plat="booking"] .plat-ico { background: #003A9A; }
+[data-plat="booking"] .plat-ico svg { width: 24px; height: 24px; border-radius: 50%; }
+[data-plat="google"] .plat-ico { background: #4285F4; }
+[data-plat="tripadvisor"] .plat-ico { background: #34E0A1; color: #000; }
