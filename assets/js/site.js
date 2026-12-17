@@ -658,4 +658,23 @@
     lb.addEventListener("touchend", function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(dx < 0 ? cur + 1 : cur - 1); sx = null; });
     lb.addEventListener("close", function () { doc.body.classList.remove("locked"); if (opener) opener.focus(); });
   }
+  /* v10: review strip — arrow buttons + keyboard, native swipe/scroll-snap */
+  var rt = doc.getElementById("rev-track");
+  if (rt) {
+    var rbtns = doc.querySelectorAll(".rev-btn");
+    var step = function () { var c = rt.querySelector(".review"); return c ? c.getBoundingClientRect().width + 16 : rt.clientWidth * .8; };
+    var go = function (dir) { rt.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" }); };
+    var sync = function () {
+      var max = rt.scrollWidth - rt.clientWidth - 2;
+      rbtns.forEach(function (b) { b.disabled = (+b.dataset.dir < 0) ? rt.scrollLeft <= 2 : rt.scrollLeft >= max; });
+      var nav = doc.querySelector(".rev-nav"); if (nav) nav.hidden = max <= 0;
+    };
+    rbtns.forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.dir); }); });
+    rt.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1); }
+    });
+    rt.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  }
 })();
