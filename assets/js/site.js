@@ -117,6 +117,7 @@
       alt: "Villa April lit up at dusk above its infinity pool",
       tag: "Our villa", zone: "kalkan", zoneLabel: "Kalkan, Kaş",
       chips: ["Sea view", "Heated pool"], beds: 4, guests: 8, rating: 4.67, reviews: 3, price: 320,
+      photos: ["assets/img/april/exterior-1.webp", "assets/img/april/exterior-2.webp", "assets/img/april/exterior-3.webp", "assets/img/april/exterior-4.webp", "assets/img/april/exterior-5.webp"],
       busy: [["2027-07-04", "2027-07-11"], ["2027-08-08", "2027-08-15"]]
     },
     {
@@ -125,6 +126,7 @@
       alt: "Villa June: pool terrace with the sea beyond",
       tag: "Our villa", zone: "kalkan", zoneLabel: "Kalkan, Kaş",
       chips: ["Sea view", "Pool"], beds: 4, guests: 8, rating: 5.0, reviews: 3, price: 310,
+      photos: ["assets/img/june/pool-2.webp", "assets/img/june/exterior-1.webp", "assets/img/june/exterior-2.webp", "assets/img/june/exterior-3.webp", "assets/img/june/exterior-4.webp"],
       busy: [["2027-06-27", "2027-07-04"], ["2027-07-25", "2027-08-01"]]
     },
     {
@@ -133,6 +135,7 @@
       alt: "Villa May’s outdoor pool and loungers under the pergola",
       tag: "Our villa", zone: "kordere", zoneLabel: "Kördere, Kalkan",
       chips: ["Indoor pool", "Jacuzzi"], beds: 2, guests: 5, rating: 4.75, reviews: 4, price: 195,
+      photos: ["assets/img/may/pool-2.webp", "assets/img/may/exterior-1.webp", "assets/img/may/pool-1.webp", "assets/img/may/pool-3.webp", "assets/img/may/pool-4.webp"],
       busy: [["2027-06-20", "2027-06-27"], ["2027-07-11", "2027-07-18"], ["2027-08-22", "2027-08-29"]]
     },
     {
@@ -141,6 +144,7 @@
       alt: "Sea-view villa in Kalkan lit up at dusk on the hillside",
       tag: "Our villa", zone: "kalkan", zoneLabel: "Kalkan, Kaş",
       chips: ["Indoor pool", "Sauna"], beds: 3, guests: 7, rating: 5.0, reviews: 4, price: 245,
+      photos: ["assets/img/sea-view-pool/photo-1.webp", "assets/img/sea-view-pool/photo-2.webp", "assets/img/sea-view-pool/photo-3.webp", "assets/img/sea-view-pool/photo-4.webp", "assets/img/sea-view-pool/photo-5.webp"],
       busy: [["2027-07-04", "2027-07-11"], ["2027-08-15", "2027-08-22"]]
     },
     {
@@ -149,6 +153,7 @@
       alt: "Infinity pool and sun loungers below a white villa in central Kalkan",
       tag: "Our villa", zone: "central", zoneLabel: "Central Kalkan",
       chips: ["Sea view", "Infinity pool"], beds: 3, guests: 6, rating: null, reviews: 0, price: 260,
+      photos: ["assets/img/central-kalkan/pool-1.webp", "assets/img/central-kalkan/exterior-1.webp", "assets/img/central-kalkan/exterior-2.webp", "assets/img/central-kalkan/exterior-3.webp", "assets/img/central-kalkan/exterior-4.webp"],
       busy: [["2027-07-18", "2027-07-25"], ["2027-08-29", "2027-09-05"]]
     },
     {
@@ -157,6 +162,7 @@
       alt: "White villa above its pool in Kışla Bay, Kalkan",
       tag: "Our villa", zone: "kisla-bay", zoneLabel: "Kışla Bay, Kalkan",
       chips: ["Near the sea", "Pool"], beds: 4, guests: 8, rating: null, reviews: 0, price: 300,
+      photos: ["assets/img/kisla-bay/pool-1.webp", "assets/img/kisla-bay/exterior-1.webp", "assets/img/kisla-bay/exterior-2.webp", "assets/img/kisla-bay/exterior-3.webp", "assets/img/kisla-bay/exterior-4.webp"],
       busy: [["2027-07-04", "2027-07-11"], ["2027-08-01", "2027-08-08"]]
     },
     {
@@ -316,9 +322,25 @@
     var tag = v.tag ? '<span class="tag">' + (v.tagStar ? '<svg aria-hidden="true"><use href="#i-star"/></svg>' : "") + v.tag + "</span>" : "";
     var chips = v.chips.map(function (c) { return '<span class="chip">' + c + "</span>"; }).join("");
     var price = "£" + Number(v.price).toLocaleString("en-GB");
+    var shots = !!(v.photos && v.photos.length > 1);
+    var mediaInner = shots
+      ? '<div class="vshots">' + v.photos.map(function (p, i) {
+          return '<img src="' + p + '" alt="' + (i === 0 ? v.alt : "") + '" class="' + (i === 0 ? "on" : "") + '" loading="lazy" decoding="async">';
+        }).join("") + "</div>" +
+        '<button class="shot-btn shot-prev" type="button" data-shot="-1" aria-label="Previous photo of ' + v.name + '"><svg aria-hidden="true"><use href="#i-left"/></svg></button>' +
+        '<button class="shot-btn shot-next" type="button" data-shot="1" aria-label="Next photo of ' + v.name + '"><svg aria-hidden="true"><use href="#i-right"/></svg></button>' +
+        '<span class="shot-count" data-shot-count>1/' + v.photos.length + "</span>"
+      : '<img src="' + v.img + '" width="' + v.w + '" height="' + v.h + '" alt="' + v.alt + '" loading="lazy">';
+    var est = "";
+    if (dateSel && dateSel.start) {
+      var nights = dateSel.end ? Math.round((dateSel.end - dateSel.start) / 86400000) : 0;
+      est = nights > 0
+        ? '<p class="vcard-est">' + fmtRange(dateSel.start, dateSel.end) + " · est. total <b>" + money(v.price * nights) + "</b> for " + nights + (nights === 1 ? " night" : " nights") + "</p>"
+        : '<p class="vcard-est">' + fmtRange(dateSel.start, dateSel.end) + "</p>";
+    }
     return '<article class="vcard" data-id="' + v.id + '">' +
       '<div class="vcard-media">' +
-        '<img src="' + v.img + '" width="' + v.w + '" height="' + v.h + '" alt="' + v.alt + '" loading="lazy">' +
+        mediaInner +
         tag +
         '<button class="fav-btn" type="button" data-fav="' + v.id + '" aria-pressed="' + hasFav(v.id) + '" aria-label="Save ' + v.name + ' to favourites" title="Save to favourites">' +
           '<svg class="heart-off" aria-hidden="true"><use href="#i-heart"/></svg>' +
@@ -330,6 +352,7 @@
         '<div class="chips">' + chips + "</div></div>" +
         '<p class="meta"><svg aria-hidden="true"><use href="#i-pin"/></svg>' + v.zoneLabel + "</p>" +
         '<p class="meta"><svg aria-hidden="true"><use href="#i-bed"/></svg>' + v.beds + " bedrooms · sleeps " + v.guests + "</p>" +
+        est +
         '<div class="vcard-foot"><p class="from" data-price-villa="' + v.id + '">from <b>' + price + '</b> / night</p><div class="vcard-acts"><a class="btn btn-light" href="' + v.url + '" aria-label="Explore ' + v.name + '">Explore</a>' +
           '<a class="btn btn-dark" href="' + bookHref(v.id) + '" data-book="' + v.id + '" aria-label="' + bookLabel(v.id) + ': ' + v.name + '"' + bookAttrs(v.id) + '><span data-book-label>' + bookLabel(v.id) + '</span></a></div></div>' +
       "</div>" +
@@ -524,6 +547,17 @@
   var summary = doc.getElementById("villa-summary");
   var emptyBox = doc.getElementById("empty-results");
   var clearBtns = doc.querySelectorAll("[data-clear-filters]");
+  var chipBtns = doc.querySelectorAll("[data-chip]");
+  var sortSel = doc.getElementById("sort-sel");
+  searchState.chips = [];
+
+  function sortMatched(list) {
+    var mode = sortSel ? sortSel.value : "recommended";
+    if (mode === "name") list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    else if (mode === "guests") list.sort(function (a, b) { return (b.guests - a.guests) || a.name.localeCompare(b.name); });
+    else if (mode === "price") list.sort(function (a, b) { return a.price - b.price; });
+    return list;
+  }
 
   function applyFilters(scrollTo) {
     if (!grid) return;
@@ -532,17 +566,19 @@
     searchState.zoneName = selLoc && selLoc.selectedIndex >= 0 ? selLoc.options[selLoc.selectedIndex].textContent : "";
     searchState.applied = true;
     var s = dateSel.start, e = dateSel.end;
+    var need = searchState.chips || [];
     tripSet({ start: s ? isoDate(s) : null, end: e ? isoDate(e) : null, guests: searchState.guests || null });
-    var matched = VILLAS.filter(function (v) {
+    var matched = sortMatched(VILLAS.filter(function (v) {
       if (searchState.zone && v.zone !== searchState.zone) return false;
       if (searchState.guests && v.guests < searchState.guests) return false;
       if (s && overlapsBusy(v, s, e)) return false;
+      if (need.length && !need.every(function (c) { return v.chips.indexOf(c) !== -1; })) return false;
       return true;
-    });
+    }));
     grid.innerHTML = matched.map(cardHTML).join("");
     grid.hidden = matched.length === 0;
     if (emptyBox) emptyBox.hidden = matched.length !== 0;
-    var active = !!(searchState.zone || searchState.guests || s);
+    var active = !!(searchState.zone || searchState.guests || s || need.length);
     clearBtns.forEach(function (b) { b.hidden = !active; });
     if (summary) {
       summary.hidden = false;
@@ -553,6 +589,7 @@
         if (searchState.zone) bits.push("in " + searchState.zoneName);
         if (searchState.guests) bits.push("for " + searchState.guests + (searchState.guests === 1 ? " guest" : " guests"));
         if (s) bits.push("for " + fmtRange(s, e));
+        if (need.length) bits.push("with " + need.join(", "));
         summary.textContent = matched.length + (matched.length === 1 ? " villa" : " villas") + " " + bits.join(" · ") + ".";
       }
     }
@@ -560,6 +597,7 @@
     if (scrollTo) {
       var target = doc.getElementById("villas");
       if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      else if (grid.scrollIntoView) grid.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
   }
 
@@ -567,6 +605,8 @@
     if (selLoc) selLoc.value = "";
     if (selGuests) selGuests.value = "0";
     dateSel.start = null; dateSel.end = null;
+    searchState.chips = [];
+    chipBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     renderDateTrigger();
     applyFilters(false);
     searchState.applied = false;
@@ -585,7 +625,33 @@
       if (sel) sel.addEventListener("change", function () { if (searchState.applied) applyFilters(false); });
     });
     clearBtns.forEach(function (b) { b.addEventListener("click", clearFilters); });
+    chipBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var c = b.getAttribute("data-chip");
+        var i = searchState.chips.indexOf(c);
+        if (i === -1) searchState.chips.push(c); else searchState.chips.splice(i, 1);
+        b.setAttribute("aria-pressed", String(i === -1));
+        applyFilters(false);
+      });
+    });
+    if (sortSel) sortSel.addEventListener("change", function () { applyFilters(false); });
   }
+
+  /* Card photo gallery: arrows move the picture inside the card */
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-shot]");
+    if (!b) return;
+    var box = b.closest(".vcard-media");
+    if (!box) return;
+    var pics = box.querySelectorAll(".vshots img");
+    if (!pics.length) return;
+    var now = 0;
+    pics.forEach(function (p, i) { if (p.classList.contains("on")) now = i; });
+    var next = (now + Number(b.getAttribute("data-shot")) + pics.length) % pics.length;
+    pics.forEach(function (p, k) { p.classList.toggle("on", k === next); });
+    var count = box.querySelector("[data-shot-count]");
+    if (count) count.textContent = (next + 1) + "/" + pics.length;
+  });
   var favGrid = doc.getElementById("fav-grid");
   if (favGrid) syncFavUI();
 
@@ -732,44 +798,51 @@
   var isHome = !!(bar && bar.querySelector("[data-home]"));
   if (isHome) {
     var bb = [].slice.call(bar.querySelectorAll("a"));
-    var tabFor = { top: bb[0], villas: bb[1], contact: bb[3] };
-    var setActive = function (a) {
-      bb.forEach(function (x) { if (x === a) x.setAttribute("aria-current", x === bb[0] ? "page" : "true"); else x.removeAttribute("aria-current"); });
+    var navA = nav ? [].slice.call(nav.querySelectorAll("a")) : [];
+    var navFor = function (id) { return navA.filter(function (x) { var h = x.getAttribute("href"); return id === "top" ? h === "index.html" : h === "#" + id; })[0]; };
+    var SECS = ["villas", "care", "about", "contact"];
+    var barFor = { top: bb[0], villas: bb[1], care: bb[1], about: bb[1], contact: bb[3] };
+    /* one active place for both the top menu and the bottom bar */
+    var setActive = function (id) {
+      var t = barFor[id] || bb[0];
+      bb.forEach(function (x) { if (x === t) x.setAttribute("aria-current", x === bb[0] ? "page" : "true"); else if (bb.indexOf(x) !== 2) x.removeAttribute("aria-current"); });
+      var n = navFor(id);
+      navA.forEach(function (x) { if (x === n) x.setAttribute("aria-current", id === "top" ? "page" : "true"); else if (x.getAttribute("href") !== "favourites.html") x.removeAttribute("aria-current"); });
     };
+    var tabFor = { top: "top", villas: "villas", care: "care", about: "about", contact: "contact" };
     var lock = null, lockTimer = 0, idleTimer = 0;
     var release = function () { lock = null; clearTimeout(lockTimer); spySync(); };
     var spySync = function () {
       if (lock) return;
-      var de = doc.documentElement, line = Math.min(window.innerHeight * .35, 260), on = bb[0];
-      ["villas", "contact"].forEach(function (id) { var el = doc.getElementById(id); if (el && el.getBoundingClientRect().top <= line) on = tabFor[id]; });
-      if (window.scrollY + window.innerHeight >= de.scrollHeight - 4 && window.scrollY > 0) on = tabFor.contact;
+      var de = doc.documentElement, line = Math.min(window.innerHeight * .35, 260), on = "top";
+      SECS.forEach(function (id) { var el = doc.getElementById(id); if (el && el.getBoundingClientRect().top <= line) on = id; });
+      if (window.scrollY + window.innerHeight >= de.scrollHeight - 4 && window.scrollY > 0) on = "contact";
       setActive(on);
     };
-    var hold = function (a) {
-      lock = a; setActive(a); clearTimeout(lockTimer);
-      lockTimer = setTimeout(function () { if (lock === a) release(); }, 2500);
+    var hold = function (id) {
+      lock = id; setActive(id); clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { if (lock === id) release(); }, 2500);
     };
     var toTop = function () {
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       /* late image/video layout can leave the page a few px down: pin it at 0 once the move ends */
-      [reduce ? 120 : 900, reduce ? 500 : 1600].forEach(function (ms) { setTimeout(function () { if (lock === bb[0] || !lock) { var y = window.scrollY; if (y > 0 && y < 40) window.scrollTo(0, 0); } }, ms); });
+      [reduce ? 120 : 900, reduce ? 500 : 1600].forEach(function (ms) { setTimeout(function () { if (lock === "top" || !lock) { var y = window.scrollY; if (y > 0 && y < 40) window.scrollTo(0, 0); } }, ms); });
     };
     doc.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]");
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       var h = a.getAttribute("href");
-      if (h === "index.html" || h === "#top" || h === "./" || h === "#") { e.preventDefault(); hold(bb[0]); toTop(); return; }
-      if (h === "#villas" || h === "#contact") hold(tabFor[h.slice(1)]);
-      else if (bb.indexOf(a) === 2) setActive(a);
+      if (h === "index.html" || h === "#top" || h === "./" || h === "#") { e.preventDefault(); hold("top"); toTop(); return; }
+      if (h.charAt(0) === "#" && tabFor[h.slice(1)]) hold(h.slice(1));
     });
     /* the lock ends when the scroll settles or when the visitor scrolls by hand */
     var settle = function () { if (lock) { clearTimeout(idleTimer); idleTimer = setTimeout(release, 160); } };
     ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, function (e) { if (lock && !(t === "keydown" && (e.key === "Enter" || e.key === " "))) release(); }, { passive: true }); });
     var spyTick = false;
     window.addEventListener("scroll", function () { settle(); if (!spyTick) { spyTick = true; requestAnimationFrame(function () { spyTick = false; spySync(); }); } }, { passive: true });
-    window.addEventListener("pageshow", function () { var id = location.hash.slice(1); if (tabFor[id]) hold(tabFor[id]); else spySync(); });
+    window.addEventListener("pageshow", function () { var id = location.hash.slice(1); if (tabFor[id]) hold(id); else spySync(); });
     var startId = location.hash.slice(1);
-    if (tabFor[startId]) hold(tabFor[startId]); else spySync();
+    if (tabFor[startId]) hold(startId); else spySync();
   }
 })();
