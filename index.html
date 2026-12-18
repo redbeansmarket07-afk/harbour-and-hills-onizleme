@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f5f6">
 <link rel="icon" type="image/png" href="assets/img/favicon-hh.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-hh.png">
-<link rel="stylesheet" href="assets/css/site.css?v=14">
+<link rel="stylesheet" href="assets/css/site.css?v=15">
 </head>
 <body data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -72,18 +72,16 @@
 
   <!-- Hero -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <div class="hero-card" id="hero-card">
-        <img class="hero-still" src="assets/img/hero-pool-poster.jpg" width="1280" height="720" alt="A woman swimming in an infinity pool facing the sea and mountains" fetchpriority="high">
-        <video class="hero-video" id="hero-video" muted loop playsinline preload="none" poster="assets/img/hero-pool-poster.jpg" aria-hidden="true" tabindex="-1"></video>
-        <div class="hero-copy">
-          <p class="hero-kicker">Private villas in Kalkan, Turkey</p>
-          <h1 id="hero-title">Luxury villas <b>above Kalkan bay</b></h1>
-          <p class="lead">Private pool villas we know inside out, a host who lives in town, and airport transfers sorted before you fly.</p>
-        </div>
+    <div class="hero-card" id="hero-card">
+      <img class="hero-still" src="assets/img/hero-pool-poster.jpg" width="1280" height="720" alt="A woman swimming in an infinity pool facing the sea and mountains" fetchpriority="high">
+      <video class="hero-video" id="hero-video" muted loop playsinline preload="none" poster="assets/img/hero-pool-poster.jpg" aria-hidden="true" tabindex="-1"></video>
+    </div>
+    <div class="wrap hero-in">
+      <h1 id="hero-title">Rent your holiday villa now!</h1>
+      <p class="hero-sub">with many villa types and options for your like</p>
         <form class="search" id="search" aria-label="Find a villa">
           <div class="field">
-            <label for="s-loc">Location</label>
+            <label for="s-loc">Destination</label>
             <select id="s-loc" name="location">
               <option value="">Anywhere in Kalkan</option>
               <option value="kalkan">Kalkan, Kaş</option>
@@ -118,7 +116,6 @@
           </div>
           <button class="btn btn-dark" type="submit"><svg aria-hidden="true"><use href="#i-search"/></svg>Search villas</button>
         </form>
-      </div>
     </div>
     <div class="cal-backdrop" id="cal-backdrop" hidden></div>
     <div class="cal" id="cal" role="dialog" aria-modal="true" aria-label="Choose check-in and check-out dates" hidden></div>
@@ -219,6 +216,7 @@
       <div class="villa-bar">
         <p id="villa-summary" role="status" aria-live="polite">Showing all 12 villas.</p>
         <button class="clear-btn" type="button" data-clear-filters hidden>Clear search</button>
+        <a class="btn btn-light map-link" href="villas.html"><svg aria-hidden="true"><use href="#i-pin"/></svg>See all villas on the map</a>
       </div>
       <div class="vgrid" id="villa-grid"></div>
       <div class="empty-results" id="empty-results" hidden>
@@ -384,7 +382,7 @@
     </div>
     <div>
       <h3>Villas</h3>
-      <ul><li><a href="#villas">All villas</a></li><li><a href="villa-april.html">Villa April</a></li><li><a href="villa-june.html">Villa June</a></li><li><a href="villa-may.html">Villa May</a></li><li><a href="villa-sea-view-pool.html">Kalkan 3+1 Sea View Villa Indoor/Outdoor Pool</a></li><li><a href="villa-central-kalkan.html">Luxury Sea View Villa in Central Kalkan</a></li><li><a href="villa-kisla-bay.html">Stunning Kalkan Villa, a Short Walk from the Sea</a></li><li><a href="villa.html">Villa Begonvil</a></li></ul>
+      <ul><li><a href="villas.html">All villas</a></li><li><a href="villa-april.html">Villa April</a></li><li><a href="villa-june.html">Villa June</a></li><li><a href="villa-may.html">Villa May</a></li><li><a href="villa-sea-view-pool.html">Kalkan 3+1 Sea View Villa Indoor/Outdoor Pool</a></li><li><a href="villa-central-kalkan.html">Luxury Sea View Villa in Central Kalkan</a></li><li><a href="villa-kisla-bay.html">Stunning Kalkan Villa, a Short Walk from the Sea</a></li><li><a href="villa.html">Villa Begonvil</a></li></ul>
     </div>
     <div>
       <h3>Services</h3>
@@ -421,6 +419,6 @@
   <a href="#contact"><svg aria-hidden="true"><use href="#i-mail"/></svg>Contact</a>
 </nav>
 
-<script src="assets/js/site.js?v=14" defer></script>
+<script src="assets/js/site.js?v=15" defer></script>
 </body>
 </html>
