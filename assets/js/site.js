@@ -399,6 +399,12 @@
   var dateSel = { start: null, end: null };
   var renderDateTrigger = function () {};
   var searchState = { applied: false };
+  /* v16: panel state (index.html hero panels; villas.html keeps its selects) */
+  var locState = { key: "", name: "Anywhere in Kalkan", zones: [] };
+  var guestState = { adults: 2, children: 0, babies: 0, set: false };
+  var filtState = { beds: 0, sleeps: 0 };
+  var syncPanelUI = function () {};
+  function guestTotal() { return guestState.adults + guestState.children; }
   function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function parseISO(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; }
@@ -561,16 +567,27 @@
 
   function applyFilters(scrollTo) {
     if (!grid) return;
-    searchState.zone = selLoc ? selLoc.value : "";
-    searchState.guests = selGuests ? (parseInt(selGuests.value, 10) || 0) : 0;
-    searchState.zoneName = selLoc && selLoc.selectedIndex >= 0 ? selLoc.options[selLoc.selectedIndex].textContent : "";
+    if (selLoc) {
+      searchState.zone = selLoc.value;
+      searchState.zones = selLoc.value ? [selLoc.value] : [];
+      searchState.zoneName = selLoc.selectedIndex >= 0 ? selLoc.options[selLoc.selectedIndex].textContent : "";
+    } else {
+      searchState.zone = locState.key;
+      searchState.zones = locState.zones;
+      searchState.zoneName = locState.key ? locState.name : "";
+    }
+    searchState.guests = selGuests ? (parseInt(selGuests.value, 10) || 0) : (guestState.set ? guestTotal() : 0);
+    searchState.beds = filtState.beds;
+    searchState.sleeps = filtState.sleeps;
     searchState.applied = true;
     var s = dateSel.start, e = dateSel.end;
     var need = searchState.chips || [];
     tripSet({ start: s ? isoDate(s) : null, end: e ? isoDate(e) : null, guests: searchState.guests || null });
     var matched = sortMatched(VILLAS.filter(function (v) {
-      if (searchState.zone && v.zone !== searchState.zone) return false;
+      if (searchState.zones && searchState.zones.length && searchState.zones.indexOf(v.zone) === -1) return false;
       if (searchState.guests && v.guests < searchState.guests) return false;
+      if (searchState.beds && v.beds < searchState.beds) return false;
+      if (searchState.sleeps && v.guests < searchState.sleeps) return false;
       if (s && overlapsBusy(v, s, e)) return false;
       if (need.length && !need.every(function (c) { return v.chips.indexOf(c) !== -1; })) return false;
       return true;
@@ -578,7 +595,7 @@
     grid.innerHTML = matched.map(cardHTML).join("");
     grid.hidden = matched.length === 0;
     if (emptyBox) emptyBox.hidden = matched.length !== 0;
-    var active = !!(searchState.zone || searchState.guests || s || need.length);
+    var active = !!(searchState.zone || searchState.guests || searchState.beds || searchState.sleeps || s || need.length);
     clearBtns.forEach(function (b) { b.hidden = !active; });
     if (summary) {
       summary.hidden = false;
@@ -588,11 +605,14 @@
         var bits = [];
         if (searchState.zone) bits.push("in " + searchState.zoneName);
         if (searchState.guests) bits.push("for " + searchState.guests + (searchState.guests === 1 ? " guest" : " guests"));
+        if (searchState.sleeps) bits.push("sleeping " + searchState.sleeps + " or more");
+        if (searchState.beds) bits.push("with " + searchState.beds + "+ bedrooms");
         if (s) bits.push("for " + fmtRange(s, e));
         if (need.length) bits.push("with " + need.join(", "));
         summary.textContent = matched.length + (matched.length === 1 ? " villa" : " villas") + " " + bits.join(" · ") + ".";
       }
     }
+    syncPanelUI();
     syncFavUI();
     if (scrollTo) {
       var target = doc.getElementById("villas");
@@ -607,6 +627,9 @@
     dateSel.start = null; dateSel.end = null;
     searchState.chips = [];
     chipBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    locState.key = ""; locState.zones = []; locState.name = "Anywhere in Kalkan";
+    guestState.adults = 2; guestState.children = 0; guestState.babies = 0; guestState.set = false;
+    filtState.beds = 0; filtState.sleeps = 0;
     renderDateTrigger();
     applyFilters(false);
     searchState.applied = false;
@@ -635,6 +658,458 @@
       });
     });
     if (sortSel) sortSel.addEventListener("change", function () { applyFilters(false); });
+  }
+
+  /* ============================================================
+     v16: hero search panels — Destination / Dates / Guests / Filters.
+     Only index.html carries the markup, so everything below is
+     guarded by #p-loc. Counts come from the VILLAS list, a place with
+     no villa is never written, and the panels never scroll the page.
+     ============================================================ */
+  var pLoc = doc.getElementById("p-loc");
+  if (pLoc) {
+    var pDates = doc.getElementById("p-dates");
+    var pGuests = doc.getElementById("p-guests");
+    var pFilter = doc.getElementById("p-filter");
+    var btnLoc = doc.getElementById("s-loc-btn");
+    var btnDates = doc.getElementById("s-date-btn");
+    var btnGuests = doc.getElementById("s-guests-btn");
+    var btnFilter = doc.getElementById("s-filter-btn");
+    var txtLoc = doc.getElementById("s-loc-text");
+    var txtDates = doc.getElementById("s-date-text");
+    var txtGuests = doc.getElementById("s-guests-text");
+    var clrLoc = doc.getElementById("s-loc-clear");
+    var clrDates = doc.getElementById("s-date-clear");
+    var clrGuests = doc.getElementById("s-guests-clear");
+    var locList = doc.getElementById("p-loc-list");
+    var pToday = dayStart(new Date());
+    var headEl = doc.querySelector(".site-head");
+    var panels = [
+      { el: pLoc, btn: btnLoc, field: btnLoc.parentNode, align: "left", need: 340 },
+      { el: pDates, btn: btnDates, field: btnDates.parentNode, align: "left", need: 470 },
+      { el: pGuests, btn: btnGuests, field: btnGuests.parentNode, align: "right", need: 340 },
+      { el: pFilter, btn: btnFilter, field: btnFilter.parentNode, align: "right", need: 400 }
+    ];
+    var openP = null;
+
+    /* Place the fixed panel next to its field, clamped inside the screen */
+    var placePanel = function (p) {
+      var cw = doc.documentElement.clientWidth;
+      var ch = window.innerHeight || doc.documentElement.clientHeight;
+      p.el.style.width = "";
+      var w = p.el.offsetWidth;
+      var maxW = cw - 16;
+      if (w > maxW) { p.el.style.width = maxW + "px"; w = maxW; }
+      var fr = p.field.getBoundingClientRect();
+      var left = p.align === "right" ? fr.right - w : fr.left;
+      left = Math.round(Math.min(Math.max(8, left), cw - w - 8));
+      var top = Math.round(fr.bottom + 8);
+      if (ch - top - 12 < p.need) top = Math.round(Math.max((headEl ? headEl.offsetHeight : 0) + 6, 56));
+      p.el.style.left = left + "px";
+      p.el.style.top = top + "px";
+      p.el.style.maxHeight = Math.max(200, ch - top - 12) + "px";
+    };
+
+    var closeP = function (refocus) {
+      if (!openP) return;
+      var p = openP; openP = null;
+      p.el.hidden = true;
+      p.btn.setAttribute("aria-expanded", "false");
+      if (refocus !== false) p.btn.focus({ preventScroll: true });
+    };
+
+    var openPanel = function (p) {
+      if (openP === p) { closeP(); return; }
+      closeP(false);
+      p.el.hidden = false;
+      openP = p;
+      p.btn.setAttribute("aria-expanded", "true");
+      if (p.onOpen) p.onOpen();
+      placePanel(p);
+      var first = p.el.querySelector(".prow") || p.el.querySelector(".cal-day:not([disabled])") ||
+        p.el.querySelector('.seg button') || p.el.querySelector("button:not([disabled])");
+      if (first) first.focus({ preventScroll: true });
+    };
+
+    panels.forEach(function (p) {
+      p.btn.addEventListener("click", function () { openPanel(p); });
+    });
+
+    /* outside click and Escape close the open panel */
+    doc.addEventListener("click", function (e) {
+      if (!openP) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (openP.el.contains(t) || openP.btn.contains(t)) return;
+      closeP(false);
+    });
+    var reposition = function () {
+      if (!openP) return;
+      var fr = openP.field.getBoundingClientRect();
+      var ch = window.innerHeight || doc.documentElement.clientHeight;
+      if (fr.bottom < 4 || fr.top > ch - 4) { closeP(false); return; }
+      placePanel(openP);
+    };
+    var posTick = 0;
+    var queuePos = function () { if (posTick) return; posTick = requestAnimationFrame(function () { posTick = 0; reposition(); }); };
+    window.addEventListener("scroll", queuePos, { passive: true });
+    window.addEventListener("resize", queuePos);
+
+    doc.addEventListener("keydown", function (e) {
+      if (!openP) return;
+      if (e.key === "Escape") { e.preventDefault(); closeP(); return; }
+      /* arrow keys on a tab strip move between tabs */
+      var tab = e.target.closest && e.target.closest('[role="tab"]');
+      if (tab && tab.parentNode && tab.parentNode.getAttribute("role") === "tablist" &&
+          (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        var tabs = Array.prototype.slice.call(tab.parentNode.querySelectorAll('[role="tab"]'));
+        var ti = tabs.indexOf(tab);
+        var nt = tabs[(ti + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+        nt.focus({ preventScroll: true }); nt.click();
+        return;
+      }
+      /* keep Tab inside the panel */
+      if (e.key === "Tab") {
+        var f = Array.prototype.filter.call(openP.el.querySelectorAll("button"), function (b) { return !b.disabled && b.getClientRects().length; });
+        if (f.length) {
+          var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+          else if (!openP.el.contains(doc.activeElement)) { e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
+      /* arrows walk the destination rows */
+      var row = e.target.closest && e.target.closest(".prow");
+      if (row) {
+        var rows = Array.prototype.slice.call(pLoc.querySelectorAll(".prow"));
+        var ri = rows.indexOf(row), rn = -1;
+        if (e.key === "ArrowDown") rn = ri + 1;
+        else if (e.key === "ArrowUp") rn = ri - 1;
+        else if (e.key === "Home") rn = 0;
+        else if (e.key === "End") rn = rows.length - 1;
+        if (rn >= 0 && rn < rows.length) { e.preventDefault(); rows[rn].focus({ preventScroll: true }); }
+        return;
+      }
+      /* arrows change the guest counters */
+      var gs = e.target.closest && e.target.closest(".gs-btn");
+      if (gs && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        bumpGuest(gs.getAttribute("data-gs"), e.key === "ArrowUp" ? 1 : -1);
+        return;
+      }
+      /* arrows walk the calendar days */
+      var day = e.target.closest && e.target.closest("[data-day]");
+      if (day && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+        e.preventDefault();
+        var days = Array.prototype.filter.call(pDates.querySelectorAll("[data-day]"), function (b) { return !b.disabled; });
+        var di = days.indexOf(day);
+        if (di === -1) return;
+        var step = (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" ? -7 : 7);
+        var ni = Math.max(0, Math.min(days.length - 1, di + step));
+        days[ni].focus({ preventScroll: true });
+      }
+    });
+
+    /* ---------------- Destination ---------------- */
+    var ALL_ZONES = ["kalkan", "central", "old-town", "kisla-bay", "kisla", "kalamar", "kordere", "ortaalan", "islamlar"];
+    var PLACES = [
+      { key: "", name: "Anywhere in Kalkan", sub: "Every villa we list", ic: "i-grid", tabs: ["all"], zones: [] },
+      { key: "antalya", name: "Antalya", sub: "Region · Türkiye", ic: "i-pin", tabs: ["all", "region"], zones: ALL_ZONES },
+      { key: "kas", name: "Kaş", sub: "City · Antalya", ic: "i-pin", tabs: ["all", "city"], zones: ALL_ZONES },
+      { key: "kalkan", name: "Kalkan", sub: "District · Kaş, Antalya", ic: "i-house", tabs: ["all", "district"], zones: ALL_ZONES },
+      { key: "central", name: "Central Kalkan", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["central"] },
+      { key: "old-town", name: "Kalkan old town", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["old-town"] },
+      { key: "kisla-bay", name: "Kışla Bay", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["kisla-bay"] },
+      { key: "kisla", name: "Kışla", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["kisla"] },
+      { key: "kalamar", name: "Kalamar", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["kalamar"] },
+      { key: "kordere", name: "Kördere", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["kordere"] },
+      { key: "ortaalan", name: "Ortaalan", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["ortaalan"] },
+      { key: "islamlar", name: "İslamlar", sub: "Area · Kalkan, Kaş", ic: "i-pin", tabs: ["all", "district"], zones: ["islamlar"] }
+    ];
+    var locTab = "all";
+    var countFor = function (zones) {
+      if (!zones.length) return VILLAS.length;
+      return VILLAS.filter(function (v) { return zones.indexOf(v.zone) !== -1; }).length;
+    };
+    var renderLocList = function () {
+      var html = "";
+      PLACES.forEach(function (pl) {
+        if (pl.tabs.indexOf(locTab) === -1) return;
+        var n = countFor(pl.zones);
+        if (!n) return; /* a place with no villa is never shown or written */
+        var on = locState.key === pl.key;
+        html += '<button type="button" class="prow' + (on ? " is-on" : "") + '" data-key="' + pl.key + '" aria-pressed="' + on + '">' +
+          '<svg class="prow-ic" aria-hidden="true"><use href="#' + pl.ic + '"/></svg>' +
+          '<span class="prow-txt"><span class="prow-name">' + pl.name + '</span><span class="prow-sub">' + pl.sub + '</span></span>' +
+          '<span class="prow-n">' + n + "</span></button>";
+      });
+      locList.innerHTML = html;
+    };
+    var locTabs = Array.prototype.slice.call(pLoc.querySelectorAll("[data-ptab]"));
+    var setLocTab = function (name, focusRow) {
+      locTab = name;
+      locTabs.forEach(function (t) {
+        var on = t.getAttribute("data-ptab") === name;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      renderLocList();
+      if (focusRow) { var r = locList.querySelector(".prow"); if (r) r.focus({ preventScroll: true }); }
+    };
+    locTabs.forEach(function (t) {
+      t.addEventListener("click", function () { setLocTab(t.getAttribute("data-ptab"), doc.activeElement === t); });
+    });
+    locList.addEventListener("click", function (e) {
+      var row = e.target.closest ? e.target.closest(".prow") : null;
+      if (!row) return;
+      var key = row.getAttribute("data-key"), pl = null;
+      PLACES.forEach(function (x) { if (x.key === key) pl = x; });
+      if (!pl) return;
+      locState.key = pl.key; locState.name = pl.name; locState.zones = pl.zones;
+      renderLocList();
+      closeP();
+      applyFilters(false);
+    });
+    if (clrLoc) clrLoc.addEventListener("click", function () {
+      locState.key = ""; locState.zones = []; locState.name = "Anywhere in Kalkan";
+      renderLocList();
+      applyFilters(false);
+    });
+
+    /* ---------------- Dates ---------------- */
+    var dView = new Date(pToday.getFullYear(), pToday.getMonth(), 1);
+    var dMin = new Date(pToday.getFullYear(), pToday.getMonth(), 1);
+    var dMax = new Date(pToday.getFullYear(), pToday.getMonth() + 18, 1);
+    var dPend = { start: null, end: null };
+    var monthsEl = doc.getElementById("d-months");
+    var dTitle = doc.getElementById("d-title");
+    var dHint = doc.getElementById("d-hint");
+
+    var monthHTML = function (y, m) {
+      var offset = (new Date(y, m, 1).getDay() + 6) % 7;
+      var total = new Date(y, m + 1, 0).getDate();
+      var cells = "";
+      for (var k = 0; k < offset; k++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
+      for (var d = 1; d <= total; d++) {
+        var date = new Date(y, m, d), iso = isoDate(date);
+        var past = date < pToday;
+        var isToday = iso === isoDate(pToday);
+        var isStart = !!(dPend.start && iso === isoDate(dPend.start));
+        var isEnd = !!(dPend.end && iso === isoDate(dPend.end));
+        var inRange = !!(dPend.start && dPend.end && date > dPend.start && date < dPend.end);
+        var cls = "cal-day" + (isStart ? " is-start" : "") + (isEnd ? " is-end" : "") + (inRange ? " is-in" : "") +
+          (isToday ? " is-today" : "") + (past ? " is-past" : "");
+        var label = fmtLong.format(date) + (isStart ? ", check-in" : "") + (isEnd ? ", check-out" : "");
+        cells += '<button type="button" class="' + cls + '" data-day="' + iso + '"' + (past ? " disabled" : "") +
+          (isStart || isEnd ? ' aria-pressed="true"' : "") + ' aria-label="' + label + '">' + d + "</button>";
+      }
+      return '<div class="cal-mon"><div class="cal-mh">' + MONTHS[m] + " " + y + "</div>" +
+        '<div class="cal-week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>' +
+        '<div class="cal-grid" role="group" aria-label="' + MONTHS[m] + " " + y + '">' + cells + "</div></div>";
+    };
+
+    var renderDates = function () {
+      var y = dView.getFullYear(), m = dView.getMonth();
+      var y2 = m === 11 ? y + 1 : y, m2 = (m + 1) % 12;
+      monthsEl.innerHTML = monthHTML(y, m) + monthHTML(y2, m2);
+      dTitle.textContent = MONTHS[m] + " " + y + " – " + MONTHS[m2] + " " + y2;
+      var nights = dPend.start && dPend.end ? Math.round((dPend.end - dPend.start) / 86400000) : 0;
+      dHint.textContent = nights
+        ? nights + (nights === 1 ? " night" : " nights") + " · " + fmtRange(dPend.start, dPend.end)
+        : dPend.start ? "Now choose your check-out date." : "Choose your check-in date, then check-out.";
+      var pv = pDates.querySelector('[data-nav="prev"]'), nx = pDates.querySelector('[data-nav="next"]');
+      if (pv) pv.disabled = dView <= dMin;
+      if (nx) nx.disabled = dView >= dMax;
+    };
+
+    var commitDates = function () {
+      if (dPend.start && !dPend.end) dPend.end = addDays(dPend.start, 1);
+      dateSel.start = dPend.start; dateSel.end = dPend.end;
+      renderDateTrigger();
+      applyFilters(false);
+    };
+
+    renderDateTrigger = function () {
+      if (!txtDates || !btnDates) return;
+      txtDates.textContent = fmtRange(dateSel.start, dateSel.end);
+      btnDates.classList.toggle("is-set", !!dateSel.start);
+      if (clrDates) clrDates.hidden = !dateSel.start;
+    };
+
+    var setDTab = function (name) {
+      Array.prototype.forEach.call(pDates.querySelectorAll("[data-dtab]"), function (t) {
+        var on = t.getAttribute("data-dtab") === name;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      Array.prototype.forEach.call(pDates.querySelectorAll("[data-dpane]"), function (pane) {
+        pane.hidden = pane.getAttribute("data-dpane") !== name;
+      });
+      var act = pDates.querySelector('[data-dtab="' + name + '"]');
+      if (act && openP === panels[1]) { var f = pDates.querySelector("[data-dpane]:not([hidden]) button:not([disabled])"); if (f) f.focus({ preventScroll: true }); }
+    };
+
+    pDates.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("button") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-dtab")) { setDTab(t.getAttribute("data-dtab")); return; }
+      var nav = t.getAttribute("data-nav");
+      if (nav) {
+        dView = new Date(dView.getFullYear(), dView.getMonth() + (nav === "prev" ? -1 : 1), 1);
+        renderDates();
+        var again = pDates.querySelector('[data-nav="' + nav + '"]:not([disabled])');
+        if (again) again.focus({ preventScroll: true });
+        return;
+      }
+      if (t.hasAttribute("data-day")) {
+        var d = parseISO(t.getAttribute("data-day"));
+        if (!d) return;
+        if (dPend.start && !dPend.end && d > dPend.start) dPend.end = d;
+        else { dPend.start = d; dPend.end = null; }
+        renderDates();
+        var cell = monthsEl.querySelector('[data-day="' + isoDate(d) + '"]');
+        if (cell) cell.focus({ preventScroll: true });
+        if (dPend.start && dPend.end) commitDates();
+        return;
+      }
+      var qk = t.getAttribute("data-qk");
+      if (qk) {
+        dPend.start = pToday; dPend.end = addDays(pToday, Number(qk));
+        renderDates();
+        commitDates();
+        closeP();
+        return;
+      }
+      var act = t.getAttribute("data-dact");
+      if (act === "clear") {
+        dPend.start = null; dPend.end = null;
+        renderDates(); commitDates(); closeP();
+      } else if (act === "done") {
+        commitDates(); closeP();
+        return;
+      }
+      var flex = t.getAttribute("data-flex");
+      if (flex) {
+        var on = t.getAttribute("aria-pressed") === "true";
+        Array.prototype.forEach.call(pDates.querySelectorAll("[data-flex]"), function (b) { b.setAttribute("aria-pressed", "false"); });
+        t.setAttribute("aria-pressed", String(!on));
+      }
+    });
+
+    if (clrDates) clrDates.addEventListener("click", function () {
+      dPend.start = null; dPend.end = null;
+      dateSel.start = null; dateSel.end = null;
+      renderDates(); renderDateTrigger();
+      applyFilters(false);
+    });
+
+    /* ---------------- Guests ---------------- */
+    var GS_MIN = { adults: 1, children: 0, babies: 0 };
+    var GS_MAX = { adults: 16, children: 10, babies: 5 };
+    var renderGuests = function () {
+      Object.keys(GS_MAX).forEach(function (k) {
+        var n = pGuests.querySelector('[data-gsn="' + k + '"]');
+        if (n) n.textContent = String(guestState[k]);
+        Array.prototype.forEach.call(pGuests.querySelectorAll('[data-gs="' + k + '"]'), function (b) {
+          var dir = Number(b.getAttribute("data-dir"));
+          b.disabled = dir < 0 ? guestState[k] <= GS_MIN[k] : guestState[k] >= GS_MAX[k];
+        });
+      });
+    };
+    var guestLabel = function () {
+      var t = guestTotal();
+      var s = t + (t === 1 ? " guest" : " guests");
+      if (guestState.babies) s += ", " + guestState.babies + (guestState.babies === 1 ? " infant" : " infants");
+      return s;
+    };
+    var guestDirty = function () {
+      return guestState.set || guestTotal() !== 2 || guestState.babies !== 0;
+    };
+    var bumpGuest = function (k, dir) {
+      if (!GS_MAX[k]) return;
+      var v = guestState[k] + dir;
+      if (v < GS_MIN[k] || v > GS_MAX[k]) return;
+      guestState[k] = v;
+      if (k !== "babies") guestState.set = true;
+      renderGuests();
+      applyFilters(false);
+    };
+    pGuests.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("button") : null;
+      if (!t) return;
+      if (t.classList.contains("gs-btn")) { bumpGuest(t.getAttribute("data-gs"), Number(t.getAttribute("data-dir"))); return; }
+      var act = t.getAttribute("data-gact");
+      if (act === "clear") {
+        guestState.adults = 2; guestState.children = 0; guestState.babies = 0; guestState.set = false;
+        renderGuests(); applyFilters(false);
+      } else if (act === "done") {
+        closeP();
+      }
+    });
+    if (clrGuests) clrGuests.addEventListener("click", function () {
+      guestState.adults = 2; guestState.children = 0; guestState.babies = 0; guestState.set = false;
+      renderGuests();
+      applyFilters(false);
+    });
+
+    /* ---------------- Filters (real data only) ---------------- */
+    var syncSeg = function () {
+      Array.prototype.forEach.call(pFilter.querySelectorAll(".seg"), function (g) {
+        var val = g.getAttribute("data-seg") === "beds" ? filtState.beds : filtState.sleeps;
+        Array.prototype.forEach.call(g.querySelectorAll("button"), function (b) {
+          b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-v")) === val));
+        });
+      });
+      if (btnFilter) btnFilter.classList.toggle("is-on", !!(filtState.beds || filtState.sleeps || (searchState.chips || []).length));
+    };
+    pFilter.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("button") : null;
+      if (!t) return;
+      var seg = t.closest ? t.closest(".seg") : null;
+      if (seg) {
+        var v = Number(t.getAttribute("data-v")) || 0;
+        if (seg.getAttribute("data-seg") === "beds") filtState.beds = v; else filtState.sleeps = v;
+        syncSeg(); applyFilters(false);
+        return;
+      }
+      var act = t.getAttribute("data-fact");
+      if (act === "clear") {
+        filtState.beds = 0; filtState.sleeps = 0;
+        searchState.chips = [];
+        chipBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+        syncSeg(); applyFilters(false);
+      } else if (act === "done") {
+        closeP();
+      }
+    });
+
+    /* ---------------- one place that redraws every trigger ---------------- */
+    syncPanelUI = function () {
+      if (txtLoc) txtLoc.textContent = locState.key ? locState.name : "Anywhere in Kalkan";
+      if (clrLoc) clrLoc.hidden = !locState.key;
+      renderDateTrigger();
+      if (txtGuests) txtGuests.textContent = guestLabel();
+      if (clrGuests) clrGuests.hidden = !guestDirty();
+      renderGuests();
+      syncSeg();
+    };
+
+    panels[0].onOpen = function () { renderLocList(); };
+    panels[1].onOpen = function () {
+      dPend.start = dateSel.start; dPend.end = dateSel.end;
+      var base = dateSel.start || pToday;
+      dView = new Date(base.getFullYear(), base.getMonth(), 1);
+      if (dView < dMin) dView = new Date(dMin.getTime());
+      if (dView > dMax) dView = new Date(dMax.getTime());
+      renderDates();
+    };
+    panels[2].onOpen = renderGuests;
+    panels[3].onOpen = syncSeg;
+
+    renderLocList();
+    syncPanelUI();
   }
 
   /* Card photo gallery: arrows move the picture inside the card */
