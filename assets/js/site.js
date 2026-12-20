@@ -701,6 +701,10 @@
       var maxW = cw - 16;
       if (w > maxW) { p.el.style.width = maxW + "px"; w = maxW; }
       var fr = p.field.getBoundingClientRect();
+      /* the fixed bottom tab bar (z-index above panels) must not cover the panel's Done button */
+      var bb = doc.querySelector(".bottom-bar");
+      var barH = bb && window.getComputedStyle(bb).display !== "none" ? bb.offsetHeight : 0;
+      ch -= barH;
       var left = p.align === "right" ? fr.right - w : fr.left;
       left = Math.round(Math.min(Math.max(8, left), cw - w - 8));
       var top = Math.round(fr.bottom + 8);
@@ -740,6 +744,10 @@
       if (!openP) return;
       var t = e.target;
       if (!t || !t.closest) return;
+      /* a click inside the panel may re-render it (innerHTML), which detaches the target: use the path taken at dispatch time */
+      var path = e.composedPath ? e.composedPath() : [];
+      if (path.indexOf(openP.el) > -1 || path.indexOf(openP.btn) > -1) return;
+      if (!t.isConnected) return;
       if (openP.el.contains(t) || openP.btn.contains(t)) return;
       closeP(false);
     });
